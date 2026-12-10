@@ -7,6 +7,9 @@ const Student = require("./models/Student");
 // CRUD IMPORTS (added in Steps 6-9)
 const create = require("./crud/create");
 const read = require("./crud/read");
+const update = require("./crud/update");
+const remove = require("./crud/delete"); // "delete" is a reserved word, so we call it "remove"
+
  
 const app = express();
 app.use(express.json());
@@ -14,7 +17,7 @@ app.use(express.json());
 connectDB(); // connect to MongoDB Atlas when the server starts
  
 // Helper: runs a function, then sends its result (or its error) back as JSON
-function demoHandler(handler) {
+function demo(handler) {
   return async (req, res) => {
     try {
       const result = await handler(req);
@@ -31,29 +34,36 @@ app.get("/", (req, res) => {
 });
  
 // Utility: empties the students collection (demo database only!)
-app.get("/demo/reset", demoHandler(async () => {
+app.get("/demo/reset", demo(async () => {
   const result = await Student.deleteMany({});
   return { deletedCount: result.deletedCount };
 }));
  
 // CREATE ROUTES (Step 6)
-app.get("/demo/create/save", demoHandler(() => create.createWithSave()));
-app.get("/demo/create/shorthand", demoHandler(() => create.createWithCreate()));
-app.get("/demo/create/many", demoHandler(() => create.createMany()));
-app.get("/demo/create/invalid", demoHandler(() => create.createInvalid()));
+app.get("/demo/create/save", demo(() => create.createWithSave()));
+app.get("/demo/create/shorthand", demo(() => create.createWithCreate()));
+app.get("/demo/create/many", demo(() => create.createMany()));
+app.get("/demo/create/invalid", demo(() => create.createInvalid()));
 
  
 // READ ROUTES (Step 7)
-app.get("/demo/read/all", demoHandler(() => read.readAll()));
-app.get("/demo/read/passed", demoHandler(() => read.readPassed()));
-app.get("/demo/read/top", demoHandler(() => read.readTopStudents()));
-app.get("/demo/read/by-id/:id", demoHandler((req) => read.readById(req.params.id)));
-app.get("/demo/read/by-email/:email", demoHandler((req) => read.readByEmail(req.params.email)));
+app.get("/demo/read/all", demo(() => read.readAll()));
+app.get("/demo/read/passed", demo(() => read.readPassed()));
+app.get("/demo/read/top", demo(() => read.readTopStudents()));
+app.get("/demo/read/by-id/:id", demo((req) => read.readById(req.params.id)));
+app.get("/demo/read/by-email/:email", demo((req) => read.readByEmail(req.params.email)));
 
  
 // UPDATE ROUTES (Step 8)
+app.get("/demo/update/without-new/:id", demo((req) => update.updateWithoutNew(req.params.id)));
+app.get("/demo/update/with-new/:id", demo((req) => update.updateWithNew(req.params.id)));
+app.get("/demo/update/by-email/:email", demo((req) => update.updateByEmail(req.params.email)));
+app.get("/demo/update/many", demo(() => update.updateManyHighScorers()));
  
 // DELETE ROUTES (Step 9)
+app.get("/demo/delete/by-id/:id", demo((req) => remove.deleteById(req.params.id)));
+app.get("/demo/delete/by-email/:email", demo((req) => remove.deleteByEmail(req.params.email)));
+app.get("/demo/delete/inactive", demo(() => remove.deleteInactive()));
  
 // 404 handler: must come AFTER all the routes above
 app.use((req, res) => {
