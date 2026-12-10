@@ -1,6 +1,8 @@
 require("dotenv").config();
 const express = require("express");
 
+const studentRoutes = require("./routes/studentRoutes");
+
 const connectDB = require("./config/db");
 const Student = require("./models/Student");
  
@@ -64,11 +66,22 @@ app.get("/demo/update/many", demo(() => update.updateManyHighScorers()));
 app.get("/demo/delete/by-id/:id", demo((req) => remove.deleteById(req.params.id)));
 app.get("/demo/delete/by-email/:email", demo((req) => remove.deleteByEmail(req.params.email)));
 app.get("/demo/delete/inactive", demo(() => remove.deleteInactive()));
+
+
+// Actual backend API routes for students (Step 10)
+app.use("/api/students", studentRoutes);
  
 // 404 handler: must come AFTER all the routes above
 app.use((req, res) => {
   res.status(404).json({ error: `Route ${req.originalUrl} not found` });
 });
+
+// Global error handler: catches errors passed along with next(err)
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ error: "Internal server error" });
+});
+
  
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
